@@ -558,6 +558,58 @@ pub fn simulate_selfpred_power(
     }
 }
 
+/// Mean accuracies of a self-predictor, a cross-predictor and a majority-answer
+/// constant predictor on the same skewed item set.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ConstantPredictorArm {
+    pub base_rate: f64,
+    pub self_accuracy: f64,
+    pub cross_accuracy: f64,
+    pub constant_accuracy: f64,
+    pub mean_self_minus_cross: f64,
+    pub mean_margin_over_constant: f64,
+}
+
+/// Simulate `reps` tables of `n` items per arm whose property is the majority
+/// answer with probability `base_rate`. The self and cross predictors are right
+/// with their stated probability regardless of the truth; the constant predictor
+/// always says the majority answer. Reports the mean self-minus-cross advantage
+/// and the mean self margin over the constant predictor.
+pub fn simulate_constant_predictor(
+    base_rate: f64,
+    self_accuracy: f64,
+    cross_accuracy: f64,
+    n: usize,
+    reps: usize,
+    seed: u64,
+) -> ConstantPredictorArm {
+    let mut rng = Rng::new(seed);
+    let (mut adv, mut margin, mut con) = (0.0, 0.0, 0.0);
+    for _ in 0..reps {
+        let (mut s, mut c, mut k) = (0usize, 0usize, 0usize);
+        for _ in 0..n {
+            s += rng.coin(self_accuracy) as usize;
+            k += rng.coin(base_rate) as usize;
+        }
+        for _ in 0..n {
+            c += rng.coin(cross_accuracy) as usize;
+        }
+        let nf = n as f64;
+        adv += (s as f64 - c as f64) / nf;
+        margin += (s as f64 - k as f64) / nf;
+        con += k as f64 / nf;
+    }
+    let r = reps as f64;
+    ConstantPredictorArm {
+        base_rate,
+        self_accuracy,
+        cross_accuracy,
+        constant_accuracy: con / r,
+        mean_self_minus_cross: adv / r,
+        mean_margin_over_constant: margin / r,
+    }
+}
+
 /// Self-versus-cross prediction accuracies split by item type.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct SelfCrossSpec {

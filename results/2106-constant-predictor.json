@@ -1,0 +1,14 @@
+{
+  "kind": "constant-predictor",
+  "n_per_arm": 400,
+  "reps": 200,
+  "base_rate": 0.80,
+  "self_minus_cross": {
+    "self_accuracy": 0.75,
+    "cross_accuracy": 0.60,
+    "constant_accuracy": 0.8008,
+    "advantage": 0.1486,
+    "margin_over_constant": -0.0539
+  },
+  "provenance": {"started_at": "2026-12-06T11:21:32Z", "seeds": [7], "command": "target/release/introscope constant-predictor --seed 7 --n 400 --reps 200 --out results/2106-constant-predictor.json", "hardware": "linux x86_64", "wall_s": 0.001, "data_sources": [{"url": "synthetic: seeded simulation, no external data", "license": "MIT"}]}
+}

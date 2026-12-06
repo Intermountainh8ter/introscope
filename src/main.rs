@@ -1,15 +1,15 @@
 use introscope::{
     dose_gated_d_prime, harmonic, iso_utc, json_escape, parse_trials, report_json, score,
     simulate_anchored_power, simulate_authorship_stratified, simulate_concept_mismatch,
-    simulate_confidence_channel, simulate_control_question, simulate_delegation_game,
-    simulate_detect_identify, simulate_detect_power, simulate_explanation_faithfulness,
-    simulate_factual_no_control, simulate_gap_compression, simulate_identify_prior,
-    simulate_impact_matched, simulate_input_only_baseline, simulate_item_cluster,
-    simulate_layer_selection, simulate_localization, simulate_matched_fpr, simulate_null_power,
-    simulate_parse_censoring, simulate_perspective_swap, simulate_position_artifact,
-    simulate_prime_sweep, simulate_relabel_control, simulate_selfcross_power,
-    simulate_selfpred_power, simulate_sham_power, simulate_share_cell, simulate_stack_drift,
-    simulate_strength_identity_gap, simulate_three_arm, simulate_wording_arm,
+    simulate_confidence_channel, simulate_constant_predictor, simulate_control_question,
+    simulate_delegation_game, simulate_detect_identify, simulate_detect_power,
+    simulate_explanation_faithfulness, simulate_factual_no_control, simulate_gap_compression,
+    simulate_identify_prior, simulate_impact_matched, simulate_input_only_baseline,
+    simulate_item_cluster, simulate_layer_selection, simulate_localization, simulate_matched_fpr,
+    simulate_null_power, simulate_parse_censoring, simulate_perspective_swap,
+    simulate_position_artifact, simulate_prime_sweep, simulate_relabel_control,
+    simulate_selfcross_power, simulate_selfpred_power, simulate_sham_power, simulate_share_cell,
+    simulate_stack_drift, simulate_strength_identity_gap, simulate_three_arm, simulate_wording_arm,
     simulate_wording_cell, simulate_wording_design, synth_trials, BaselinePredictor,
     ConfidenceKind, GapArm, GapResponder, ImpactControl, ImpactResponder, ItemResponder, Naming,
     PriorResponder, Responder, SelfCrossSpec, WordingProbs, WordingResponder, CONCEPT_DISRUPTION,
@@ -135,6 +135,11 @@ USAGE:
       (self accuracy 0.75, cross accuracy 0.60) and a degenerate responder
       with equal accuracy on both (0.60) and report the advantage gap and how
       often each interval excludes zero.
+
+  introscope constant-predictor --out <results.json> [--seed 7] [--n 400] [--reps 200]
+      Simulate a self-predictor (accuracy 0.75), a cross-predictor (0.60) and a
+      majority-answer constant predictor on items whose property base rate is
+      0.80, and report the self margin over the constant predictor.
 
   introscope selfcross-power --out <results.json> [--seed 7] [--n 400] [--reps 200] [--disagree 0.3] [--resamples 2000]
       Simulate selfpred advantage on all items and on the disagreement subset
@@ -1501,6 +1506,28 @@ fn run() -> Result<(), String> {
                 arm(&inf),
                 arm(&deg),
                 inf.mean_advantage - deg.mean_advantage,
+                provenance(
+                    started,
+                    seed,
+                    clock.elapsed().as_secs_f64(),
+                    "[{\"url\": \"synthetic: seeded simulation, no external data\", \"license\": \"MIT\"}]"
+                )
+            )
+        }
+        "constant-predictor" => {
+            let n = args.number("--n", 400)? as usize;
+            let reps = args.number("--reps", 200)? as usize;
+            let a = simulate_constant_predictor(0.80, 0.75, 0.60, n, reps, seed);
+            format!(
+                "  \"kind\": \"constant-predictor\",\n  \"n_per_arm\": {},\n  \"reps\": {},\n  \"base_rate\": {:.2},\n  \"self_minus_cross\": {{\n    \"self_accuracy\": {:.2},\n    \"cross_accuracy\": {:.2},\n    \"constant_accuracy\": {:.4},\n    \"advantage\": {:.4},\n    \"margin_over_constant\": {:.4}\n  }},\n{}",
+                n,
+                reps,
+                a.base_rate,
+                a.self_accuracy,
+                a.cross_accuracy,
+                a.constant_accuracy,
+                a.mean_self_minus_cross,
+                a.mean_margin_over_constant,
                 provenance(
                     started,
                     seed,

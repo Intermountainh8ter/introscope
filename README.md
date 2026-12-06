@@ -483,3 +483,14 @@ test, sweeping trials per arm from 5 to 100 with 200 replicates per point. The
 smallest count with power at least 0.8 is 35 trials per arm, where a yes-shift
 responder (yes rate 0.11 on both arms) is flagged in 0.05 of replicates. This
 is a simulation; no model has been queried.
+
+## Constant-predictor simulation
+
+`results/2106-constant-predictor.json` simulates the selfpred measure at 400
+items per arm with a property base rate of 0.80. A self-predictor with accuracy
+0.75 has a mean advantage over a cross-predictor with accuracy 0.60 of 0.1486,
+while a majority-answer constant predictor scores a mean accuracy of 0.8008, so
+the mean self margin over the constant predictor is -0.0539. A positive
+self-over-cross advantage can coexist with a self-predictor that is worse than
+always guessing the majority answer. This is a simulation; no model has been
+queried.

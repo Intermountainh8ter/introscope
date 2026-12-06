@@ -838,3 +838,22 @@ Falsifier: a smallest qualifying trials-per-arm outside 25 to 60, or a
 yes-shift responder flagged in more than 0.10 of replicates at that count.
 
 This is a simulation with no model queried.
+
+## 2026-12-06T11:21:27Z constant-predictor proposal:b8801695cfd3283dc021c148771c3369e436833a97b7febdd7904cdf6a210e23
+
+Hypothesis: with seed 7, 400 items per arm, 200 replicates and a property base
+rate of 0.80, a self-predictor with accuracy 0.75 and a cross-predictor with
+accuracy 0.60 show a mean self-minus-cross advantage between 0.12 and 0.18,
+while a majority-answer constant predictor scores a mean accuracy between 0.78
+and 0.82, so the mean self margin over the constant predictor is between -0.07
+and -0.03.
+
+Metric: /self_minus_cross/margin_over_constant.
+
+Expected: negative, about -0.05, within -0.07 to -0.03.
+
+Falsifier: a mean self margin over the constant predictor outside -0.07 to
+-0.03 over 200 seeded replicates, or a mean self-minus-cross advantage outside
+0.12 to 0.18.
+
+This is a simulation with no model queried.
